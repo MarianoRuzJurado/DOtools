@@ -29,6 +29,8 @@
 #' @param only_pos Only return positive markers, default FALSE
 #' @param min_cells_group Minimum number of cells in one of the groups,
 #' default 3
+#' @param correction_method single cell method correction for p-value
+#' calculation. One of c("BH", "bonferroni", "holm", "BY", "fdr", "none")
 #' @param design_fit_glm Design for fitting the glmGamPoi model
 #' @param group_glm grouping vector for glmGamPoi, can have covariates defined
 #' @param ... Additional arguments passed to FindMarkers function
@@ -66,6 +68,7 @@ DO.MultiDGE <- function(sce_object,
     only_pos = FALSE,
     min_cells_group = 3,
     design_fit_glm = NULL,
+    correction_method = "fdr",
     group_glm = NULL,
     ...) {
     # support for single cell experiment objects
@@ -214,7 +217,10 @@ DO.MultiDGE <- function(sce_object,
                   ...
                 )
               )
-              ###TODO Add the FDR correction
+              ###TODO ADDED But under testing
+              DEG_stats_sc$p_val_adj <- p.adjust(
+                DEG_stats_sc$p_val, method = p_method)
+
               DEG_stats_sc <- rownames_to_column(DEG_stats_sc,
                 var = "gene"
               )
@@ -280,7 +286,10 @@ DO.MultiDGE <- function(sce_object,
                   ...
                 )
               )
-              ###TODO Add the FDR correction
+              ###TODO ADDED But under testing
+              DEG_stats_sc$p_val_adj <- p.adjust(
+                DEG_stats_sc$p_val, method = p_method)
+
               DEG_stats_sc <- rownames_to_column(DEG_stats_sc,
                 var = "gene"
               )
@@ -352,6 +361,10 @@ DO.MultiDGE <- function(sce_object,
                 )
               )
 
+              ###TODO ADDED But under testing
+              DEG_stats_pb$p_val_adj <- p.adjust(
+                DEG_stats_pb$p_val, method = p_method)
+
               DEG_stats_pb <- rownames_to_column(DEG_stats_pb,
                 var = "gene"
               )
@@ -415,6 +428,10 @@ DO.MultiDGE <- function(sce_object,
                   group.by = PB_ident
                 )
               )
+
+              ###TODO ADDED But under testing
+              DEG_stats_pb$p_val_adj <- p.adjust(
+                DEG_stats_pb$p_val, method = p_method)
 
               DEG_stats_pb <- rownames_to_column(DEG_stats_pb,
                 var = "gene"

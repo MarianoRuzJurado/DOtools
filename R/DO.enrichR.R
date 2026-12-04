@@ -17,7 +17,7 @@
 #' @param filename suffix used in the Excel filename
 #' (e.g., "GSA_CellType_MyAnalysis.xlsx").
 #' @param species species name for enrichment analysis. Options include "Human",
-#'  "Mouse", "Yeast", etc. (default = "Mouse").
+#'  "Mouse", "Yeast", etc. (default = "Human").
 #' @param go_catgs GO databases to use.
 #' Defaults to c(GO_Biological_Process_2023").
 #'
