@@ -344,10 +344,20 @@ DO.CellComposition <- function(sce_object,
         prop_df$variable <- factor(prop_df$variable, levels = sort_fill)
     }
 
+
+    #Adding observations on top of each X category
+    total_obs <- prop_df %>%
+      group_by(!!sym(condition_column)) %>%
+      summarize(
+        total = sum(freq),
+        .groups = "drop"
+    )
+
     p1 <- ggplot(prop_df, aes(y = proportion, x = !!sym(condition_column))) +
         geom_col(aes(fill = variable), width = 0.5, color = "black") +
+        geom_text(data = total_obs, aes(x = !!sym(condition_column), y = 1.02, label = paste0("n = ", total)), inherit.aes = FALSE, size = 3.33, family = "Helvetica", fontface = "bold") +
         scale_fill_manual(values = bar_colors) +
-        scale_y_continuous(expand = c(0, 0)) +
+        scale_y_continuous(expand = c(0, 0.015)) +
         xlab("") +
         theme_classic() +
         theme(
@@ -389,8 +399,8 @@ DO.CellComposition <- function(sce_object,
             ),
             strip.text = element_text(colour = "black", size = 12)
         )
-
-    # make just the lines in a different plot
+    p1
+    #just the lines in a different plot
     p2 <- ggplot(prop_df, aes(y = proportion, x = !!sym(condition_column))) +
         geom_flow(
             aes(
@@ -408,6 +418,11 @@ DO.CellComposition <- function(sce_object,
             color = NA,
             fill = "transparent"
         ) +
+        geom_text(data = total_obs,
+            aes(x = !!sym(condition_column),
+                y = 1.02, label = total),
+            inherit.aes = FALSE, size = 5, colour = "transparent") +
+
         # TODO add percentage numbers to plot
         # geom_text(aes(label = scales::percent(proportion),
         #               color=ifelse(p_val == "<0.05", "sig", "ns")),
@@ -419,7 +434,7 @@ DO.CellComposition <- function(sce_object,
         #           position = position_fill(vjust = 0.5), size = 4)+
         scale_color_manual(values = c("sig" = "black", "ns" = "transparent")) +
         scale_fill_manual(values = bar_colors) +
-        scale_y_continuous(expand = c(0, 0)) +
+        scale_y_continuous(expand = c(0, 0.015)) +
         xlab("") +
         theme_classic() +
         theme(
